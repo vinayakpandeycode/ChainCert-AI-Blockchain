@@ -1,0 +1,13 @@
+{
+  "name": "fraud-detection-backend",
+  "version": "1.0.0",
+  "description": "Express backend for fraud detection",
+  "main": "dist/server.js",
+  "scripts": {
+    "start": "node dist/server.js",
+    "dev": "nodemon --exec ts-node backend/server.ts",
+    "build": "tsc"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
