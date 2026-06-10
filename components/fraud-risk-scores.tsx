@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, CheckCircle } from 'lucide-react';
 
 interface RiskScoreDetail {
   certificateId: string;
@@ -18,135 +18,132 @@ interface RiskScoreDetail {
     certificateAge: number;
   };
   flaggedIssues: string[];
-  lastUpdated: Date;
+  lastUpdated: string;
 }
 
-export function RiskScoreCard({ score }: { score: RiskScoreDetail }) {
-  const getRiskLevel = (score: number) => {
-    if (score >= 80) return { level: 'Critical', color: 'text-destructive', bgColor: 'bg-red-900/20' };
-    if (score >= 60) return { level: 'High', color: 'text-orange-500', bgColor: 'bg-orange-900/20' };
-    if (score >= 40) return { level: 'Medium', color: 'text-yellow-500', bgColor: 'bg-yellow-900/20' };
-    return { level: 'Low', color: 'text-green-500', bgColor: 'bg-green-900/20' };
+function RiskScoreCard({ score }: { score: RiskScoreDetail }) {
+  const totalScore = Number(score?.totalScore ?? 0);
+
+  const getRiskLevel = (risk: number) => {
+    if (risk >= 80)
+      return {
+        level: 'Critical',
+        color: 'text-red-500',
+        bg: 'bg-red-500/10',
+      };
+
+    if (risk >= 60)
+      return {
+        level: 'High',
+        color: 'text-orange-500',
+        bg: 'bg-orange-500/10',
+      };
+
+    if (risk >= 40)
+      return {
+        level: 'Medium',
+        color: 'text-yellow-500',
+        bg: 'bg-yellow-500/10',
+      };
+
+    return {
+      level: 'Low',
+      color: 'text-green-500',
+      bg: 'bg-green-500/10',
+    };
   };
 
-  const riskLevel = getRiskLevel(score.totalScore);
+  const risk = getRiskLevel(totalScore);
 
   return (
-    <div className={`border border-border rounded-lg p-6 ${riskLevel.bgColor}`}>
-      <div className="flex items-start justify-between mb-4">
+    <div className={`border rounded-lg p-5 ${risk.bg}`}>
+      <div className="flex justify-between items-start mb-4">
         <div>
-          <p className="text-sm text-muted-foreground mb-1">Certificate Risk Score</p>
-          <div className="flex items-baseline gap-2">
-            <span className={`text-4xl font-bold ${riskLevel.color}`}>
-              {score.totalScore.toFixed(0)}
-            </span>
-            <span className={`text-sm font-semibold ${riskLevel.color}`}>
-              {riskLevel.level}
-            </span>
-          </div>
+          <p className="text-sm text-gray-500">
+            {score.certificateId}
+          </p>
+
+          <h3 className={`text-3xl font-bold ${risk.color}`}>
+            {totalScore.toFixed(0)}
+          </h3>
+
+          <p className={`font-medium ${risk.color}`}>
+            {risk.level}
+          </p>
         </div>
-        {score.totalScore >= 60 ? (
-          <AlertCircle className={`w-8 h-8 ${riskLevel.color}`} />
+
+        {totalScore >= 60 ? (
+          <AlertCircle className={`w-7 h-7 ${risk.color}`} />
         ) : (
-          <CheckCircle className="w-8 h-8 text-green-500" />
+          <CheckCircle className="w-7 h-7 text-green-500" />
         )}
       </div>
 
-      {/* Risk Components Breakdown */}
-      <div className="space-y-3 mb-4">
+      <div className="space-y-3">
         <div>
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-sm text-card-foreground">Certificate Risk</span>
-            <span className="text-sm font-semibold text-primary">
-              {score.certificateRisk.toFixed(0)}%
+          <div className="flex justify-between text-sm mb-1">
+            <span>Certificate Risk</span>
+            <span>
+              {Number(score.certificateRisk ?? 0).toFixed(0)}%
             </span>
           </div>
-          <div className="w-full bg-background rounded-full h-2">
+
+          <div className="w-full bg-gray-200 rounded h-2">
             <div
-              className="bg-primary h-2 rounded-full transition-all"
-              style={{ width: `${score.certificateRisk}%` }}
+              className="bg-blue-500 h-2 rounded"
+              style={{
+                width: `${Number(score.certificateRisk ?? 0)}%`,
+              }}
             />
           </div>
         </div>
 
         <div>
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-sm text-card-foreground">Duplicate Risk</span>
-            <span className="text-sm font-semibold text-orange-500">
-              {score.duplicateRisk.toFixed(0)}%
+          <div className="flex justify-between text-sm mb-1">
+            <span>Duplicate Risk</span>
+            <span>
+              {Number(score.duplicateRisk ?? 0).toFixed(0)}%
             </span>
           </div>
-          <div className="w-full bg-background rounded-full h-2">
+
+          <div className="w-full bg-gray-200 rounded h-2">
             <div
-              className="bg-orange-500 h-2 rounded-full transition-all"
-              style={{ width: `${score.duplicateRisk}%` }}
+              className="bg-orange-500 h-2 rounded"
+              style={{
+                width: `${Number(score.duplicateRisk ?? 0)}%`,
+              }}
             />
           </div>
         </div>
 
         <div>
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-sm text-card-foreground">Pattern Risk</span>
-            <span className="text-sm font-semibold text-yellow-500">
-              {score.patternRisk.toFixed(0)}%
+          <div className="flex justify-between text-sm mb-1">
+            <span>Pattern Risk</span>
+            <span>
+              {Number(score.patternRisk ?? 0).toFixed(0)}%
             </span>
           </div>
-          <div className="w-full bg-background rounded-full h-2">
+
+          <div className="w-full bg-gray-200 rounded h-2">
             <div
-              className="bg-yellow-500 h-2 rounded-full transition-all"
-              style={{ width: `${score.patternRisk}%` }}
+              className="bg-yellow-500 h-2 rounded"
+              style={{
+                width: `${Number(score.patternRisk ?? 0)}%`,
+              }}
             />
           </div>
         </div>
       </div>
 
-      {/* Detailed Breakdown */}
-      <div className="space-y-2 text-sm mb-4">
-        <div className="flex justify-between text-muted-foreground">
-          <span>Suspicious Issuer:</span>
-          <span className="text-card-foreground font-medium">
-            {score.breakdown.suspiciousIssuer.toFixed(0)}
-          </span>
-        </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span>Invalid Signature:</span>
-          <span className="text-card-foreground font-medium">
-            {score.breakdown.invalidSignature.toFixed(0)}
-          </span>
-        </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span>Verification Velocity:</span>
-          <span className="text-card-foreground font-medium">
-            {score.breakdown.unusualVerificationVelocity.toFixed(0)}
-          </span>
-        </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span>Geographic Anomaly:</span>
-          <span className="text-card-foreground font-medium">
-            {score.breakdown.geographicAnomaly.toFixed(0)}
-          </span>
-        </div>
-        <div className="flex justify-between text-muted-foreground">
-          <span>Certificate Age:</span>
-          <span className="text-card-foreground font-medium">
-            {score.breakdown.certificateAge.toFixed(0)}
-          </span>
-        </div>
-      </div>
-
-      {/* Flagged Issues */}
-      {score.flaggedIssues.length > 0 && (
-        <div className="bg-background/50 rounded p-3 border border-border">
-          <p className="text-xs font-semibold text-card-foreground mb-2 flex items-center gap-1">
-            <AlertCircle className="w-4 h-4" />
+      {score.flaggedIssues?.length > 0 && (
+        <div className="mt-4 border rounded p-3">
+          <h4 className="font-semibold text-sm mb-2">
             Flagged Issues
-          </p>
-          <ul className="space-y-1">
-            {score.flaggedIssues.map((issue, idx) => (
-              <li key={idx} className="text-xs text-muted-foreground flex items-start gap-2">
-                <span className="text-destructive mt-1">•</span>
-                {issue}
-              </li>
+          </h4>
+
+          <ul className="space-y-1 text-sm">
+            {score.flaggedIssues.map((issue, index) => (
+              <li key={index}>• {issue}</li>
             ))}
           </ul>
         </div>
@@ -158,90 +155,69 @@ export function RiskScoreCard({ score }: { score: RiskScoreDetail }) {
 export function FraudRiskScoresGrid() {
   const [scores, setScores] = useState<RiskScoreDetail[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'critical' | 'high' | 'medium'>('all');
 
   useEffect(() => {
-    fetchRiskScores();
-  }, []);
-
-  const fetchRiskScores = async () => {
-    try {
-      const response = await fetch('/api/risk-scores?limit=20');
-      if (!response.ok) throw new Error('Failed to fetch risk scores');
-      const data = await response.json();
-      setScores(data.scores);
-    } catch (err) {
-      console.error('Error fetching risk scores:', err);
-      // Mock data for demo
-      setScores(
-        Array.from({ length: 6 }, (_, i) => ({
-          certificateId: `cert-${i + 1}`,
-          totalScore: Math.random() * 100,
-          certificateRisk: Math.random() * 100,
-          duplicateRisk: Math.random() * 100,
-          patternRisk: Math.random() * 100,
+    setTimeout(() => {
+      setScores([
+        {
+          certificateId: 'CERT-001',
+          totalScore: 85,
+          certificateRisk: 90,
+          duplicateRisk: 80,
+          patternRisk: 75,
           breakdown: {
-            suspiciousIssuer: Math.random() * 100,
-            invalidSignature: Math.random() * 100,
-            duplicateDetected: Math.random() > 0.7,
-            unusualVerificationVelocity: Math.random() * 100,
-            geographicAnomaly: Math.random() * 100,
-            certificateAge: Math.random() * 50,
+            suspiciousIssuer: 90,
+            invalidSignature: 75,
+            duplicateDetected: true,
+            unusualVerificationVelocity: 60,
+            geographicAnomaly: 70,
+            certificateAge: 20,
           },
           flaggedIssues: [
             'Suspicious issuer detected',
-            'Geographic anomaly detected',
-          ].filter(() => Math.random() > 0.5),
-          lastUpdated: new Date(),
-        }))
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+            'Duplicate certificate found',
+          ],
+          lastUpdated: new Date().toISOString(),
+        },
+        {
+          certificateId: 'CERT-002',
+          totalScore: 45,
+          certificateRisk: 40,
+          duplicateRisk: 50,
+          patternRisk: 45,
+          breakdown: {
+            suspiciousIssuer: 30,
+            invalidSignature: 20,
+            duplicateDetected: false,
+            unusualVerificationVelocity: 40,
+            geographicAnomaly: 35,
+            certificateAge: 15,
+          },
+          flaggedIssues: ['Minor anomaly detected'],
+          lastUpdated: new Date().toISOString(),
+        },
+      ]);
 
-  const filtered = (scores || []).filter(s => {
-    if (filter === 'critical') return s.totalScore >= 80;
-    if (filter === 'high') return s.totalScore >= 60 && s.totalScore < 80;
-    if (filter === 'medium') return s.totalScore >= 40 && s.totalScore < 60;
-    return true;
-  });
+      setLoading(false);
+    }, 1000);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="text-center py-10">
+        Loading Risk Scores...
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex gap-2">
-        {['all', 'critical', 'high', 'medium'].map(f => (
-          <button
-            key={f}
-            onClick={() => setFilter(f as any)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-              filter === f
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-card border border-border text-card-foreground hover:bg-background'
-            }`}
-          >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <div className="flex items-center justify-center h-64">
-          <p className="text-card-foreground">Loading risk scores...</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map(score => (
-            <RiskScoreCard key={score.certificateId} score={score} />
-          ))}
-        </div>
-      )}
-
-      {filtered.length === 0 && !loading && (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">No certificates found in this risk category</p>
-        </div>
-      )}
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {scores.map((score) => (
+        <RiskScoreCard
+          key={score.certificateId}
+          score={score}
+        />
+      ))}
     </div>
   );
 }
